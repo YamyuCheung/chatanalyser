@@ -1,17 +1,9 @@
 """
-Tools - Agent工具集 (Optimized Version)
+Tools - Agent工具集 (Optimized & Fixed Version)
 
-提供各种分析工具：
-- summarize: 总结聊天内容 (支持定向关注点)
-- suggest_topics: 建议讨论话题
-- analyze_tone: 分析语气/情感
-- answer_question: 回答用户问题
-
-优化点：
-1. LLMClient 增加重试、超时和 Session 复用
-2. 增加上下文截断防止 Token 溢出
-3. SummarizeTool 支持 focus 参数
-4. 减少重复代码
+修復說明：
+1. 補全了 SummarizeTool, SuggestTopicsTool, AnalyzeToneTool, AnswerQuestionTool 中缺失的俄語 Prompt。
+2. 確保多語言 Prompt 格式統一。
 """
 
 import os
@@ -27,7 +19,7 @@ from abc import ABC, abstractmethod
 
 @dataclass
 class ToolResult:
-    """工具执行结果"""
+    """工具執行結果"""
     success: bool
     output: str
     data: Optional[Dict] = None
@@ -35,28 +27,26 @@ class ToolResult:
 
 
 class LLMClient:
-    """LLM客户端封装 (增强版)"""
+    """LLM客戶端封裝 (增強版)"""
 
     def __init__(self):
         self.api_key = os.getenv("CLOUD_API_KEY")
         self.base_url = os.getenv("CLOUD_BASE_URL", "https://api.deepseek.com/v1")
         self.model = os.getenv("CLOUD_MODEL", "deepseek-chat")
 
-        # 初始化 Session 并配置重试策略
         self.session = requests.Session()
         retries = Retry(
-            total=3,  # 最大重试次数
-            backoff_factor=1,  # 重试间隔 (1s, 2s, 4s...)
-            status_forcelist=[500, 502, 503, 504],  # 针对这些状态码重试
+            total=3,
+            backoff_factor=1,
+            status_forcelist=[500, 502, 503, 504],
             allowed_methods=["POST"]
         )
         self.session.mount("https://", HTTPAdapter(max_retries=retries))
         self.session.mount("http://", HTTPAdapter(max_retries=retries))
-        self.timeout = 60  # 请求超时时间 (秒)
+        self.timeout = 60
 
     def generate(self, prompt: str, system_prompt: str = None,
                  stream: bool = False) -> str | Generator[str, None, None]:
-        """生成文本"""
         if not self.api_key:
             raise ValueError("API key not configured")
 
@@ -81,7 +71,6 @@ class LLMClient:
             return self._sync_generate(headers, data)
 
     def _sync_generate(self, headers: Dict, data: Dict) -> str:
-        """同步生成"""
         data["stream"] = False
         try:
             response = self.session.post(
@@ -94,11 +83,9 @@ class LLMClient:
             result = response.json()
             return result["choices"][0]["message"]["content"]
         except requests.exceptions.RequestException as e:
-            # 简单的错误透传，也可以在这里做更复杂的日志记录
             raise Exception(f"LLM API Request failed: {str(e)}")
 
     def _stream_generate(self, headers: Dict, data: Dict) -> Generator[str, None, None]:
-        """流式生成"""
         data["stream"] = True
         try:
             response = self.session.post(
@@ -122,7 +109,6 @@ class LLMClient:
                             json_content = json.loads(content)
                             delta = json_content['choices'][0]['delta']
                             chunk = delta.get('content', '')
-                            # 有些模型返回空内容作为心跳，需要过滤
                             if chunk:
                                 full_text += chunk
                                 yield full_text
@@ -132,12 +118,12 @@ class LLMClient:
             yield f"Stream Error: {str(e)}"
 
 
-# 全局LLM客户端
+# 全局LLM客戶端
 llm_client = LLMClient()
 
 
 class BaseTool(ABC):
-    """工具基类"""
+    """工具基類"""
 
     name: str = "base_tool"
     description: str = "Base tool"
@@ -151,19 +137,16 @@ class BaseTool(ABC):
         pass
 
     def _get_messages_safe(self, context: Dict, max_chars: int = 20000) -> str:
-        """安全获取消息文本，防止超长"""
         messages = context.get("messages_text", "")
         if not messages:
             return ""
-
-        # 如果太长，截取最后面的部分 (通常最新的消息更重要)
         if len(messages) > max_chars:
             return f"...(前略)...\n{messages[-max_chars:]}"
         return messages
 
 
 class SummarizeTool(BaseTool):
-    """总结工具 (支持 focus 参数)"""
+    """總結工具 (支持 focus 參數)"""
 
     name = "summarize"
     description = "Summarize chat messages. Can focus on specific topics if 'focus' or 'instruction' is provided."
@@ -207,17 +190,31 @@ Briefly describe what everyone is discussing
 
 Please output in Markdown format.""",
 
-        # 俄语省略以节省空间，可按需添加
-        "ru": "..."
+        "ru": """Пожалуйста, проанализируйте следующую историю чата Telegram{instruction_text}:
+
+{messages}
+
+Пожалуйста, ответьте в следующем формате:
+## 📋 Обзор обсуждения
+Кратко опишите, что обсуждают участники
+
+## 🎯 Ключевые моменты
+- Перечислите основные точки зрения и информацию
+
+## ✅ Выводы/Решения
+- Если были достигнуты какие-либо выводы или решения, перечислите их
+
+## 📝 Задачи
+- Если были упомянуты какие-либо задачи или действия, перечислите их
+
+Пожалуйста, используйте формат Markdown."""
     }
 
     def _build_prompt(self, context: Dict, **kwargs) -> str:
         messages = self._get_messages_safe(context)
         language = context.get("language", "zh")
 
-        # 处理 focus 参数
         focus = kwargs.get("focus", "") or kwargs.get("instruction", "")
-
         instruction_text = ""
         user_note = ""
 
@@ -225,16 +222,17 @@ Please output in Markdown format.""",
             if language == "zh":
                 instruction_text = f"，并特别关注「{focus}」"
                 user_note = f"\n\n注意：用户特别要求关注：{focus}"
+            elif language == "ru":
+                instruction_text = f", уделяя особое внимание теме: '{focus}'"
+                user_note = f"\n\nПримечание: Пользователь просил обратить особое внимание на: {focus}"
             else:
                 instruction_text = f", focusing specifically on '{focus}'"
                 user_note = f"\n\nNote: User specifically requested to focus on: {focus}"
 
         template = self.PROMPTS.get(language, self.PROMPTS["en"])
-        # 为了兼容性，如果模板里没有 instruction_text 占位符，就只用 messages
         try:
             prompt = template.format(messages=messages, instruction_text=instruction_text)
         except KeyError:
-            # Fallback
             prompt = template.format(messages=messages)
 
         return prompt + user_note
@@ -264,14 +262,15 @@ Please output in Markdown format.""",
 
 
 class SuggestTopicsTool(BaseTool):
-    """建议话题工具"""
+    """建議話題工具"""
 
     name = "suggest_topics"
     description = "Suggest follow-up topics based on chat content"
 
     PROMPTS = {
         "zh": """基于以下聊天记录，建议一些可以进一步探讨的话题或问题：\n\n{messages}\n\n请提供3-5个相关的后续话题...""",
-        "en": """Based on the following chat history, suggest some topics...\n\n{messages}\n\nPlease provide 3-5 relevant topics..."""
+        "en": """Based on the following chat history, suggest some topics that can be further discussed:\n\n{messages}\n\nPlease provide 3-5 relevant follow-up topics...""",
+        "ru": """На основе следующей истории чата предложите темы или вопросы для дальнейшего обсуждения:\n\n{messages}\n\nПожалуйста, предложите 3-5 актуальных тем..."""
     }
 
     def execute(self, context: Dict, **kwargs) -> ToolResult:
@@ -279,6 +278,7 @@ class SuggestTopicsTool(BaseTool):
         if not messages: return ToolResult(False, "", error="No messages")
 
         lang = context.get("language", "zh")
+        # 默認回退到英文
         prompt = self.PROMPTS.get(lang, self.PROMPTS["en"]).format(messages=messages)
 
         try:
@@ -298,18 +298,16 @@ class SuggestTopicsTool(BaseTool):
 
 
 class AnalyzeToneTool(BaseTool):
-    """语气分析工具"""
+    """語氣分析工具"""
 
     name = "analyze_tone"
     description = "Analyze the tone and sentiment"
 
     PROMPTS = {
         "zh": """请分析以下聊天记录的整体语气和情感：\n\n{messages}\n\n请按以下格式输出分析结果...""",
-        "en": """Please analyze the overall tone and sentiment...\n\n{messages}\n\nOutput format..."""
+        "en": """Please analyze the overall tone and sentiment of the following chat history:\n\n{messages}\n\nPlease output the analysis in the following format...""",
+        "ru": """Пожалуйста, проанализируйте общий тон и настроение следующей истории чата:\n\n{messages}\n\nПожалуйста, выведите результаты анализа в следующем формате..."""
     }
-
-    # 复用逻辑：为了节省空间，这里省略 execute/execute_stream 的重复代码
-    # 实际部署时，建议参考 SuggestTopicsTool 的写法，或进一步抽象 _run_tool 方法
 
     def execute(self, context: Dict, **kwargs) -> ToolResult:
         messages = self._get_messages_safe(context)
@@ -332,7 +330,7 @@ class AnalyzeToneTool(BaseTool):
 
 
 class AnswerQuestionTool(BaseTool):
-    """回答问题工具"""
+    """回答問題工具"""
 
     name = "answer_question"
     description = "Answer questions based on chat history"
@@ -351,14 +349,31 @@ class AnswerQuestionTool(BaseTool):
 2. 如果聊天记录中没有相关信息，请明确说明
 3. 引用关键信息的来源（如果可能）""",
 
-        "en": """Below is the chat history from group "{chat_name}":
+        "en": """Below is the chat history from Telegram group "{chat_name}":
 
 {messages}
 
 ---
 
-Based on the chat history, please answer: {question}
-..."""
+Based on the chat history above, please answer the user's question: {question}
+
+Requirements:
+1. Answer only based on the information in the chat history
+2. If there is no relevant information in the chat history, please state so clearly
+3. Cite sources of key information (if possible)""",
+
+        "ru": """Ниже приведена история чата из группы Telegram "{chat_name}":
+
+{messages}
+
+---
+
+На основе вышеуказанной истории чата, пожалуйста, ответьте на вопрос пользователя: {question}
+
+Требования:
+1. Отвечайте только на основе информации из истории чата
+2. Если в истории чата нет соответствующей информации, четко укажите это
+3. Укажите источники ключевой информации (если возможно)"""
     }
 
     def execute(self, context: Dict, **kwargs) -> ToolResult:
@@ -370,7 +385,8 @@ Based on the chat history, please answer: {question}
         if not messages or not question:
             return ToolResult(False, "", error="Missing messages or question")
 
-        prompt = self.PROMPTS.get(language, self.PROMPTS["en"]).format(
+        template = self.PROMPTS.get(language, self.PROMPTS["en"])
+        prompt = template.format(
             messages=messages, chat_name=chat_name, question=question
         )
         try:
@@ -391,14 +407,15 @@ Based on the chat history, please answer: {question}
             yield "Error: No question"
             return
 
-        prompt = self.PROMPTS.get(language, self.PROMPTS["en"]).format(
+        template = self.PROMPTS.get(language, self.PROMPTS["en"])
+        prompt = template.format(
             messages=messages, chat_name=chat_name, question=question
         )
         yield from llm_client.generate(prompt, stream=True)
 
 
 class ToolRegistry:
-    """工具注册表"""
+    """工具註冊表"""
 
     def __init__(self):
         self._tools: Dict[str, BaseTool] = {}
@@ -423,5 +440,5 @@ class ToolRegistry:
         return "\n".join(descriptions)
 
 
-# 全局工具注册表
+# 全局工具註冊表
 tool_registry = ToolRegistry()
