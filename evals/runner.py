@@ -92,7 +92,16 @@ def evaluate_dataset(dataset_path: Path, tuning: Dict[str, Any]) -> Dict[str, An
     cited_set = {c.msg_id for c in report.citations}
     report_key_coverage = (sum(1 for k in key_ids if k in cited_set) / len(key_ids)) if key_ids else 1.0
 
-    # 7. Scene auto-detection
+    # 7. Entity recall (names, dates, times, versions, room numbers, URLs preserved in final report!)
+    exp_entities = list(gt.get("expected_entities") or [])
+    md_lower = report.markdown.lower()
+    entity_recall = (
+        sum(1 for ent in exp_entities if ent.lower() in md_lower) / len(exp_entities)
+        if exp_entities
+        else 1.0
+    )
+
+    # 8. Scene auto-detection
     scene_detected = detect_scene(threads, requested="auto")
     scene_ok = 1.0 if scene_detected == gt.get("expected_scene") else 0.0
 
@@ -111,6 +120,7 @@ def evaluate_dataset(dataset_path: Path, tuning: Dict[str, Any]) -> Dict[str, An
             "rag_recall_at_3": round(rag_recall_at_3, 4),
             "citation_faithfulness": round(citation_faithfulness, 4),
             "report_key_coverage": round(report_key_coverage, 4),
+            "entity_recall": round(entity_recall, 4),
             "scene_accuracy": round(scene_ok, 4),
         },
         "latency_ms": elapsed_ms,
@@ -130,21 +140,23 @@ def run_benchmark(tuning: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         "rag_recall_at_3",
         "citation_faithfulness",
         "report_key_coverage",
+        "entity_recall",
         "scene_accuracy",
     ]
     avg: Dict[str, float] = {}
     for k in metric_keys:
         avg[k] = round(sum(r["metrics"][k] for r in results) / max(1, len(results)), 4)
 
-    # Composite score (0..100) weighted toward zero-miss key extraction & faithful grounding
+    # Composite score (0..100) weighted toward zero-miss key extraction, entity preservation & faithful grounding
     weights = {
-        "key_retention": 18.0,
-        "salience_top3_recall": 18.0,
-        "rag_recall_at_3": 18.0,
-        "report_key_coverage": 14.0,
+        "key_retention": 16.0,
+        "salience_top3_recall": 16.0,
+        "rag_recall_at_3": 16.0,
+        "report_key_coverage": 12.0,
+        "entity_recall": 12.0,
         "citation_faithfulness": 10.0,
-        "thread_cohesion": 10.0,
-        "noise_compression": 8.0,
+        "thread_cohesion": 8.0,
+        "noise_compression": 6.0,
         "scene_accuracy": 4.0,
     }
     composite = round(sum(avg[k] * w for k, w in weights.items()), 2)

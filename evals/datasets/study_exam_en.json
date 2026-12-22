@@ -25,6 +25,7 @@
   },
   "ground_truth": {
     "expected_scene": "study",
+    "expected_entities": ["May 18", "14:30", "Room B-402", "Homework 4", "May 12", "20%", "https://cs.example.edu/cs401/final-guide"],
     "key_msg_ids": [203, 207, 211],
     "noise_msg_ids": [201, 202, 204, 205, 206, 212, 213, 214, 215],
     "same_thread_pairs": [[207, 210], [210, 211]],

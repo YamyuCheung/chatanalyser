@@ -126,12 +126,15 @@ def parse_telegram_json(
             if poll_q:
                 text = f"[Poll] {poll_q}" + (f" {text}" if text else "")
 
+        file_name = str(rm.get("file_name") or "").strip()
+        if not file_name and isinstance(rm.get("file"), str) and not rm["file"].startswith("("):
+            file_name = Path(rm["file"]).name
+
         text = text.strip()
         if not text and not media_type:
             continue
         if not text and media_type:
-            fname = rm.get("file_name") or rm.get("file") or ""
-            text = f"[{media_type}: {fname}]" if fname else f"[{media_type}]"
+            text = f"[{media_type}: {file_name}]" if file_name else f"[{media_type}]"
 
         if redact_pii:
             text = redact_pii_text(text)
@@ -176,6 +179,7 @@ def parse_telegram_json(
                 is_pinned=is_pinned,
                 forward_from=str(rm.get("forwarded_from") or rm.get("forward_from") or ""),
                 media_type=media_type,
+                file_name=file_name,
                 urls=urls,
             )
         )

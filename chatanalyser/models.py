@@ -20,6 +20,7 @@ class ChatMessage:
     is_pinned: bool = False
     forward_from: str = ""
     media_type: str = ""  # photo | document | voice | video | poll | ""
+    file_name: str = ""
     urls: List[str] = field(default_factory=list)
     agreements_folded: int = 0
     is_noise: bool = False
@@ -46,7 +47,11 @@ class ChatMessage:
             tags.append(f"reactions:{self.reactions_count}")
         if self.agreements_folded > 0:
             tags.append(f"+{self.agreements_folded} agrees")
-        if self.media_type:
+        if self.forward_from:
+            tags.append(f"fwd:{self.forward_from}")
+        if self.file_name:
+            tags.append(f"file:{self.file_name}")
+        elif self.media_type:
             tags.append(f"media:{self.media_type}")
         tag_str = f" ({', '.join(tags)})" if tags else ""
         return f"[#{self.msg_id} | {self.iso_ts()}] {self.role_prefix()}{self.sender}{tag_str}: {self.text}"

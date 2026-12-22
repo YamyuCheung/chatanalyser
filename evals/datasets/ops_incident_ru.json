@@ -20,6 +20,7 @@
   },
   "ground_truth": {
     "expected_scene": "ops",
+    "expected_entities": ["edge-eu-02", "502", "worker_connections", "8192", "Анна", "18:00", "https://grafana.example.org/d/edge-eu-02"],
     "key_msg_ids": [302, 303, 305],
     "noise_msg_ids": [301, 304, 306, 307, 308, 309, 310],
     "same_thread_pairs": [[302, 303], [303, 305]],

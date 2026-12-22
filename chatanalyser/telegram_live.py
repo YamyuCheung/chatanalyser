@@ -121,10 +121,14 @@ class TelegramLiveManager:
             elif getattr(msg, "document", None):
                 media_type = "document"
 
+            file_name = ""
+            if getattr(msg, "file", None) is not None:
+                file_name = str(getattr(msg.file, "name", None) or "").strip()
+
             if not text and not media_type:
                 continue
             if not text and media_type:
-                text = f"[{media_type}]"
+                text = f"[{media_type}: {file_name}]" if file_name else f"[{media_type}]"
             if redact_pii:
                 text = redact_pii_text(text)
 
@@ -168,6 +172,7 @@ class TelegramLiveManager:
                     is_pinned=bool(getattr(msg, "pinned", False)),
                     forward_from=fwd_from,
                     media_type=media_type,
+                    file_name=file_name,
                     urls=_extract_urls(text),
                 )
             )

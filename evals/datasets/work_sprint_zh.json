@@ -30,6 +30,7 @@
   },
   "ground_truth": {
     "expected_scene": "work",
+    "expected_entities": ["v2.4.0", "2026-04-16", "22:00", "Alice", "PR #412", "Bob", "https://docs.example.org/runbook/v240"],
     "key_msg_ids": [103, 108, 111, 114],
     "noise_msg_ids": [101, 102, 104, 105, 106, 107, 112, 113, 115, 117, 118, 119, 120],
     "same_thread_pairs": [[108, 111], [111, 114]],
