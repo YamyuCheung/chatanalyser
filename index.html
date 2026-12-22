@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChatAnalyser v2 — Evidence-First Telegram Chat Intelligence (Interactive Demo)</title>
+  <meta name="description" content="Try ChatAnalyser v2 live in your browser: reply-tree thread reconstruction, noise folding, salience ranking, hybrid CJK FTS5+vector RAG, and verified [#msg_id] citations." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💬</text></svg>" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="#top">
+        <span class="brand-icon">💬</span>
+        <span class="brand-name">ChatAnalyser <span class="badge-v2">v2.0</span></span>
+      </a>
+      <nav class="nav-links">
+        <a href="#playground" data-i18n="nav_demo">Live Demo</a>
+        <a href="#features" data-i18n="nav_features">Why v2</a>
+        <a href="#evals" data-i18n="nav_evals">Evals &amp; Evolution</a>
+        <a href="#quickstart" data-i18n="nav_deploy">Quick Start</a>
+      </nav>
+      <div class="nav-actions">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button class="lang-btn active" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="zh">中文</button>
+          <button class="lang-btn" data-lang="ru">RU</button>
+        </div>
+        <button id="navTgBtn" class="btn btn-tg" data-i18n="nav_tg_login">📱 Telegram Login</button>
+        <a class="btn btn-ghost" href="https://github.com/YamyuCheung/chatanalyser" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn btn-kofi" href="https://ko-fi.com/yamyucheung" target="_blank" rel="noopener">☕ Ko-fi</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-pill" data-i18n="hero_pill">⚡ 100% Client-Side Interactive Demo · Your Files Never Leave Your Browser</div>
+        <h1 class="hero-title" data-i18n="hero_title">Turn Noisy Telegram Groups into Grounded, Citation-Verified Intelligence</h1>
+        <p class="hero-sub" data-i18n="hero_sub">
+          Reply-tree thread reconstruction, automatic <code>+1</code>/chatter folding, multi-signal salience ranking, hybrid FTS5 + vector RAG, and controlled self-evolution — powered by a zero-dependency Python 3 core.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary btn-lg" href="#playground" data-i18n="cta_try">🚀 Try Interactive Demo Below</a>
+          <button id="heroTgBtn" class="btn btn-tg btn-lg" data-i18n="cta_tg_login">📱 Login with Telegram</button>
+          <a class="btn btn-outline btn-lg" href="https://github.com/YamyuCheung/chatanalyser" target="_blank" rel="noopener" data-i18n="cta_github">⭐ View on GitHub</a>
+          <a class="btn btn-outline btn-lg" href="https://github.com/YamyuCheung/chatanalyser/releases/tag/v2.0.0" target="_blank" rel="noopener" data-i18n="cta_release">📦 Download v2.0.0</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Interactive Playground -->
+    <section id="playground" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="pg_title">Interactive Pipeline Playground</h2>
+          <p data-i18n="pg_sub">Select a realistic noisy multilingual group chat — or drop your own Telegram Desktop <code>result.json</code> (processed 100% locally in your browser).</p>
+        </div>
+
+        <!-- Collapsible Browser-Native Telegram Live Login Panel -->
+        <div id="tgPanel" class="card tg-panel hidden">
+          <div class="tg-panel-head">
+            <div class="tg-title-wrap">
+              <h3 data-i18n="tg_panel_title">📱 Telegram Live Login (100% Browser-Direct)</h3>
+              <span id="tgConnBadge" class="chip">Disconnected</span>
+            </div>
+            <button id="btnTgClose" class="btn btn-ghost btn-sm" aria-label="Close">✕</button>
+          </div>
+
+          <div class="tg-privacy-note" data-i18n="tg_privacy_note">
+            🔒 Zero-server privacy: your browser connects directly to Telegram via WebSocket (WSS). Your API ID/Hash, login session, and group messages stay ONLY in your browser and never pass through any third-party server.
+          </div>
+
+          <!-- Auth View -->
+          <div id="tgAuthView">
+            <div class="tg-cred-grid">
+              <div class="control-group">
+                <label for="tgApiId" data-i18n="tg_lbl_api_id">Telegram API ID</label>
+                <input type="text" id="tgApiId" class="text-input" inputmode="numeric" placeholder="e.g. 12345678" autocomplete="off" />
+              </div>
+              <div class="control-group">
+                <label for="tgApiHash" data-i18n="tg_lbl_api_hash">Telegram API Hash</label>
+                <input type="password" id="tgApiHash" class="text-input" placeholder="32-char hex string from my.telegram.org" autocomplete="off" />
+              </div>
+              <div class="control-group tg-cred-opts">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="tgRemember" checked />
+                  <span data-i18n="tg_remember">Remember in this browser</span>
+                </label>
+                <button id="btnTgClearStorage" type="button" class="btn btn-outline btn-sm" data-i18n="tg_clear_saved">🗑 Clear Saved</button>
+              </div>
+            </div>
+
+            <details class="tg-help-details">
+              <summary data-i18n="tg_help_summary">❓ How to get your free API ID &amp; API Hash in 60 seconds (my.telegram.org)</summary>
+              <ol class="tg-help-steps">
+                <li data-i18n="tg_help_s1">Open my.telegram.org and sign in with your Telegram phone number.</li>
+                <li data-i18n="tg_help_s2">Click API development tools, enter any app title &amp; short name (e.g. chatanalyser), and submit.</li>
+                <li data-i18n="tg_help_s3">Copy App api_id and App api_hash above. Never share them publicly — here they stay strictly inside your browser.</li>
+              </ol>
+              <a class="btn btn-outline btn-sm" href="https://my.telegram.org" target="_blank" rel="noopener" data-i18n="tg_open_my_tg">🔗 Open my.telegram.org ↗</a>
+            </details>
+
+            <div class="panel-tabs tg-method-tabs">
+              <button class="panel-tab active" data-tg-method="qr" data-i18n="tg_tab_qr">📷 QR Code Login (Recommended)</button>
+              <button class="panel-tab" data-tg-method="phone" data-i18n="tg_tab_phone">📞 Phone + Code Login</button>
+            </div>
+
+            <!-- QR Login -->
+            <div id="tgQrPane" class="tg-auth-pane">
+              <div class="tg-action-row">
+                <button id="btnTgQrStart" class="btn btn-tg" data-i18n="tg_btn_qr_start">📷 Generate QR Code</button>
+                <button id="btnTgQrCancel" class="btn btn-outline hidden" data-i18n="tg_btn_cancel">Cancel</button>
+                <button id="btnTgResume" class="btn btn-outline hidden" data-i18n="tg_btn_resume">⚡ Restore Saved Session</button>
+              </div>
+              <div id="tgQrBox" class="tg-qr-box hidden">
+                <img id="tgQrImg" alt="Telegram Login QR Code" class="tg-qr-img" />
+                <div class="tg-qr-info">
+                  <p data-i18n="tg_qr_instr">Open <strong>Telegram App</strong> on your phone → <strong>Settings → Devices → Link Desktop Device</strong> → scan this QR code.</p>
+                  <p id="tgQrMeta" class="tg-muted"></p>
+                  <a id="tgQrDeepLink" href="#" class="btn btn-outline btn-sm hidden" data-i18n="tg_qr_deeplink">📱 Open in Telegram App</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Phone Login -->
+            <div id="tgPhonePane" class="tg-auth-pane hidden">
+              <div class="tg-inline-form">
+                <input type="tel" id="tgPhoneInput" class="text-input" placeholder="+86 13800138000 / +1 555..." autocomplete="tel" />
+                <button id="btnTgPhoneStart" class="btn btn-tg" data-i18n="tg_btn_send_code">📩 Send Login Code</button>
+              </div>
+              <div id="tgCodeRow" class="tg-inline-form hidden">
+                <input type="text" id="tgCodeInput" class="text-input" inputmode="numeric" placeholder="Enter 5-digit Telegram code..." autocomplete="one-time-code" />
+                <button id="btnTgCodeSubmit" class="btn btn-primary" data-i18n="tg_btn_verify_code">✅ Verify Code</button>
+              </div>
+            </div>
+
+            <!-- Shared 2FA Cloud Password Row -->
+            <div id="tg2faRow" class="tg-2fa-box hidden">
+              <div id="tg2faHint" class="tg-2fa-hint"></div>
+              <div class="tg-inline-form">
+                <input type="password" id="tg2faInput" class="text-input" placeholder="Enter your Telegram 2FA Cloud Password..." autocomplete="current-password" />
+                <button id="btnTg2faSubmit" class="btn btn-primary" data-i18n="tg_btn_2fa">🔓 Unlock 2FA</button>
+              </div>
+            </div>
+
+            <div id="tgAuthStatus" class="tg-status-msg hidden"></div>
+          </div>
+
+          <!-- Connected View (Group Picker & Fetcher) -->
+          <div id="tgConnectedView" class="hidden">
+            <div class="tg-user-bar">
+              <div>
+                <span class="chip chip-emerald">🟢 Live</span>
+                <strong id="tgUserDisplay"></strong>
+              </div>
+              <div class="tg-action-row">
+                <button id="btnTgRefreshChats" class="btn btn-outline btn-sm" data-i18n="tg_btn_refresh">🔄 Refresh Chats</button>
+                <button id="btnTgLogout" class="btn btn-danger-outline btn-sm" data-i18n="tg_btn_logout">🚪 Logout &amp; Wipe Session</button>
+              </div>
+            </div>
+
+            <div class="tg-picker-grid">
+              <div class="control-group">
+                <label for="tgChatSearch" data-i18n="tg_lbl_pick_chat">Select Group / Channel / Chat</label>
+                <input type="text" id="tgChatSearch" class="text-input" placeholder="🔍 Search chat name..." />
+                <select id="tgChatSelect" class="tg-chat-select" size="5"></select>
+              </div>
+              <div class="tg-fetch-controls">
+                <div class="control-group">
+                  <label for="tgFetchLimit" data-i18n="tg_lbl_limit">Max Messages</label>
+                  <select id="tgFetchLimit" class="text-input">
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                    <option value="200" selected>200</option>
+                    <option value="500">500</option>
+                    <option value="1000">1000</option>
+                  </select>
+                </div>
+                <div class="control-group">
+                  <label for="tgFetchDays" data-i18n="tg_lbl_days">Time Range</label>
+                  <select id="tgFetchDays" class="text-input">
+                    <option value="0" data-i18n="tg_days_all">All recent messages</option>
+                    <option value="1" data-i18n="tg_days_1">Last 24 hours</option>
+                    <option value="3" data-i18n="tg_days_3">Last 3 days</option>
+                    <option value="7" data-i18n="tg_days_7">Last 7 days</option>
+                    <option value="30" data-i18n="tg_days_30">Last 30 days</option>
+                  </select>
+                </div>
+                <button id="btnTgFetchAnalyze" class="btn btn-primary" data-i18n="tg_btn_fetch">⚡ Fetch &amp; Analyze Chat</button>
+                <button id="btnTgDownloadJson" class="btn btn-outline hidden" data-i18n="tg_btn_dl_json">⬇ Download Raw result.json</button>
+              </div>
+            </div>
+
+            <div id="tgFetchStatus" class="tg-status-msg hidden"></div>
+          </div>
+        </div>
+
+        <div class="playground-controls card">
+          <div class="controls-row">
+            <div class="control-group">
+              <label data-i18n="lbl_dataset">Sample Chat Dataset</label>
+              <div class="dataset-tabs" id="datasetTabs"></div>
+            </div>
+            <div class="control-group">
+              <label data-i18n="lbl_upload">Or Upload / Connect Telegram</label>
+              <div class="upload-or-tg">
+                <label class="file-drop" for="fileInput">
+                  <span id="fileLabel" data-i18n="btn_upload">📁 result.json / .txt</span>
+                  <input type="file" id="fileInput" accept=".json,.txt" hidden />
+                </label>
+                <button id="pgTgBtn" type="button" class="btn btn-tg btn-sm" data-i18n="btn_open_tg">📱 Connect TG</button>
+              </div>
+            </div>
+            <div class="control-group">
+              <label data-i18n="lbl_focus">Focus Keyword (Optional)</label>
+              <input type="text" id="focusInput" class="text-input" placeholder="e.g. PR #412, Room B-402, 502..." />
+            </div>
+            <div class="control-group control-action">
+              <button id="btnRun" class="btn btn-primary" data-i18n="btn_run">⚡ Re-Run Pipeline</button>
+              <button id="btnExportMd" class="btn btn-outline" data-i18n="btn_export">⬇ Export .md</button>
+            </div>
+          </div>
+
+          <div class="stats-bar" id="statsBar"></div>
+        </div>
+
+        <!-- Two-Column Interactive Output -->
+        <div class="playground-grid">
+          <!-- Left: Reconstructed Threads & Raw Inspector -->
+          <div class="card panel">
+            <div class="panel-header">
+              <div class="panel-tabs">
+                <button class="panel-tab active" data-left-tab="threads" data-i18n="tab_threads">🧵 Reconstructed Threads</button>
+                <button class="panel-tab" data-left-tab="raw" data-i18n="tab_raw">📜 Raw Noisy Stream</button>
+              </div>
+              <span class="panel-hint" data-i18n="hint_click_cite">Click any [#ID] citation on the right to highlight its source</span>
+            </div>
+            <div id="leftPane" class="scroll-pane"></div>
+          </div>
+
+          <!-- Right: Evidence-First Report & Interactive Hybrid Q&A -->
+          <div class="card panel">
+            <div class="panel-header">
+              <div class="panel-tabs">
+                <button class="panel-tab active" data-right-tab="report" data-i18n="tab_report">📋 Evidence-First Report</button>
+                <button class="panel-tab" data-right-tab="qa" data-i18n="tab_qa">🔍 Hybrid-RAG Q&amp;A</button>
+              </div>
+              <span id="sceneBadge" class="chip chip-indigo">scene: auto</span>
+            </div>
+
+            <div id="reportPane" class="scroll-pane"></div>
+
+            <div id="qaPane" class="scroll-pane hidden">
+              <div class="qa-bar">
+                <input type="text" id="qaInput" class="text-input" placeholder="Ask a question (EN / 中文 / RU)..." />
+                <button id="btnAsk" class="btn btn-primary" data-i18n="btn_ask">Search</button>
+              </div>
+              <div class="sample-qs" id="sampleQuestions"></div>
+              <div id="qaResults" class="qa-results"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Why v2 vs Naive -->
+    <section id="features" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="feat_title">Why ChatAnalyser v2 Catches What Naive Summarizers Miss</h2>
+          <p data-i18n="feat_sub">Real structural engineering before the LLM ever sees a token.</p>
+        </div>
+
+        <div class="compare-grid">
+          <div class="card compare-card compare-bad">
+            <h3 data-i18n="cmp_bad_title">❌ Naive Chat Summarizers</h3>
+            <ul>
+              <li data-i18n="cmp_b1">Truncates <code>messages[-20000:]</code> — silently drops critical early announcements.</li>
+              <li data-i18n="cmp_b2">Strips <code>reply_to</code>, timestamps, admin badges, pins &amp; reactions.</li>
+              <li data-i18n="cmp_b3">Feeds 70% <code>+1</code> / <code>ok</code> / <code>haha</code> noise straight into context.</li>
+              <li data-i18n="cmp_b4">Embeds isolated single messages — misses context-dependent replies.</li>
+              <li data-i18n="cmp_b5">Unverified citations — prone to vague filler and hallucinated facts.</li>
+            </ul>
+          </div>
+          <div class="card compare-card compare-good">
+            <h3 data-i18n="cmp_good_title">✅ ChatAnalyser v2 Engine</h3>
+            <ul>
+              <li data-i18n="cmp_g1"><strong>Salience-Budgeted Packing</strong>: ranks threads by importance, restores chronological order.</li>
+              <li data-i18n="cmp_g2"><strong>Rich Telegram Parsing</strong>: preserves <code>msg_id</code>, <code>reply_to</code>, pins, roles, reactions, URLs &amp; filenames.</li>
+              <li data-i18n="cmp_g3"><strong>Agreement Folding</strong>: collapses <code>+1 / 收到 / ok</code> into <code>(+N agrees)</code> endorsement signals.</li>
+              <li data-i18n="cmp_g4"><strong>Thread-Level Hybrid RAG</strong>: CJK-bigram SQLite FTS5 + dense vector RRF fusion.</li>
+              <li data-i18n="cmp_g5"><strong>Citation Verifier</strong>: programmatically checks 100% of <code>[#msg_id]</code> against ground truth.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Evals & Self-Evolution -->
+    <section id="evals" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="eval_title">Measurable Quality &amp; Controlled Self-Evolution</h2>
+          <p data-i18n="eval_sub">Every optimization is gated by a 9-metric multilingual benchmark and strict safety policy — never blind edits to <code>main</code>.</p>
+        </div>
+
+        <div class="eval-grid">
+          <div class="card">
+            <h3 data-i18n="eval_card1">📊 Locked Eval Baseline (4 Multilingual Datasets)</h3>
+            <div class="score-hero">100.00 <span>/ 100</span></div>
+            <div class="metrics-list">
+              <div class="metric-row"><span>key_retention</span><div class="bar"><div style="width:100%"></div></div><strong>100%</strong></div>
+              <div class="metric-row"><span>noise_compression</span><div class="bar"><div style="width:100%"></div></div><strong>100%</strong></div>
+              <div class="metric-row"><span>thread_cohesion</span><div class="bar"><div style="width:100%"></div></div><strong>100%</strong></div>
+              <div class="metric-row"><span>salience_top3_recall</span><div class="bar"><div style="width:100%"></div></div><strong>100%</strong></div>
+              <div class="metric-row"><span>rag_recall_at_3</span><div class="bar"><div style="width:100%"></div></div><strong>100%</strong></div>
+              <div class="metric-row"><span>citation_faithfulness</span><div class="bar"><div style="width:100%"></div></div><strong>100%</strong></div>
+              <div class="metric-row"><span>report_key_coverage</span><div class="bar"><div style="width:100%"></div></div><strong>100%</strong></div>
+              <div class="metric-row"><span>entity_recall</span><div class="bar"><div style="width:100%"></div></div><strong>100%</strong></div>
+              <div class="metric-row"><span>scene_accuracy</span><div class="bar"><div style="width:100%"></div></div><strong>100%</strong></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 data-i18n="eval_card2">🧬 Controlled Self-Evolution Loop</h3>
+            <ol class="evo-steps">
+              <li>
+                <strong data-i18n="evo1_t">1. Era-Awareness Tech Radar</strong>
+                <p data-i18n="evo1_d">Scans PyPI dependencies, live Ollama/OpenAI model catalogs, and negative 👍/👎 user feedback stored in SQLite.</p>
+              </li>
+              <li>
+                <strong data-i18n="evo2_t">2. Bounded Sandbox Optimization</strong>
+                <p data-i18n="evo2_d">Explores tuning parameter mutations inside an isolated <code>evolve/*</code> branch under <code>evolution/policy.json</code>.</p>
+              </li>
+              <li>
+                <strong data-i18n="evo3_t">3. Zero-Regression Eval Gate</strong>
+                <p data-i18n="evo3_d">Requires 100% unit test pass + strict improvement without dropping a single sub-metric.</p>
+              </li>
+              <li>
+                <strong data-i18n="evo4_t">4. Human-Reviewed PR + Telegram Alert</strong>
+                <p data-i18n="evo4_d">Opens a clean GitHub PR with before/after benchmark tables and notifies the maintainer for 1-click merge.</p>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Start -->
+    <section id="quickstart" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="qs_title">Deploy in 3 Minutes</h2>
+          <p data-i18n="qs_sub">Zero pip dependencies for CLI &amp; evals; Docker Compose for the full Gradio Web UI + local Ollama.</p>
+        </div>
+
+        <div class="card qs-card">
+          <div class="panel-tabs qs-tabs">
+            <button class="panel-tab active" data-qs="cli">CLI (Zero Dependencies)</button>
+            <button class="panel-tab" data-qs="docker">Docker Compose (Web UI)</button>
+            <button class="panel-tab" data-qs="evolve">Evals &amp; Self-Evolution</button>
+          </div>
+          <pre class="code-block" id="qsCode"></pre>
+          <div class="qs-footer">
+            <button id="btnCopyCode" class="btn btn-outline" data-i18n="btn_copy">📋 Copy Commands</button>
+            <div class="qs-doc-links">
+              <a href="https://github.com/YamyuCheung/chatanalyser/blob/main/docs/BEGINNER_GUIDE.md" target="_blank" rel="noopener">🇺🇸 Beginner Guide</a>
+              <a href="https://github.com/YamyuCheung/chatanalyser/blob/main/docs/%E5%B0%8F%E7%99%BD%E4%BF%9D%E5%A7%86%E7%BA%A7%E9%83%A8%E7%BD%B2%E6%95%99%E7%A8%8B.md" target="_blank" rel="noopener">🇨🇳 小白保姆级教程</a>
+              <a href="https://github.com/YamyuCheung/chatanalyser/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener">🧠 Architecture</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>ChatAnalyser v2.0</strong> · Open Source under MIT License · Built by <a href="https://github.com/YamyuCheung" target="_blank" rel="noopener">YamyuCheung</a>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/YamyuCheung/chatanalyser" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://github.com/YamyuCheung/streaming-family-tg-bot" target="_blank" rel="noopener">Streaming Family TG Bot</a>
+        <a href="https://ko-fi.com/yamyucheung" target="_blank" rel="noopener">☕ Support on Ko-fi</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
