@@ -14,7 +14,7 @@
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20Me-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/yamyucheung)
 
 > **🚀 [Try the Interactive Browser Demo Live → https://yamyucheung.github.io/chatanalyser/](https://yamyucheung.github.io/chatanalyser/)**
-> 100% client-side (zero backend, zero data upload): switch between 4 realistic noisy multilingual chats or drop your own Telegram `result.json`, inspect reconstructed threads, click `[#msg_id]` citations to highlight original quotes, and run interactive Q&A directly in your browser.
+> 100% client-side (zero backend, zero data upload): switch between 4 realistic noisy multilingual chats, drop your own Telegram `result.json`, or **log in directly with Telegram (QR / Phone / 2FA over WSS)** to pick any group and run thread reconstruction, clickable `[#msg_id]` citation verification, and Q&A right in your browser.
 >
 > **🐣 New to self-hosting or CLI tools?**
 > - 🇺🇸 **[Step-by-Step Beginner Guide (English)](docs/BEGINNER_GUIDE.md)**

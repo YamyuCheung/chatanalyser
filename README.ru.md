@@ -11,7 +11,7 @@
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20Me-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/yamyucheung)
 
 > **🚀 [Интерактивное демо прямо в браузере → https://yamyucheung.github.io/chatanalyser/](https://yamyucheung.github.io/chatanalyser/)**
-> 100% локальная обработка (файлы не отправляются на сервер): 4 встроенных многоязычных примера и загрузка вашего `result.json`, реконструкция веток, кликабельные цитаты `[#msg_id]` и гибридный поиск.
+> 100% локальная обработка (без сервера): 4 встроенных примера, загрузка `result.json` или **прямой вход в Telegram (QR / телефон / 2FA по WSS)** для выбора чата, реконструкции веток, кликабельных цитат `[#msg_id]` и гибридного поиска.
 
 ---
 

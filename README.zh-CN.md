@@ -14,7 +14,7 @@
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-请我喝杯咖啡-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/yamyucheung)
 
 > **🚀 [点击进入交互式在线演示站 → https://yamyucheung.github.io/chatanalyser/](https://yamyucheung.github.io/chatanalyser/)**
-> 100% 浏览器纯前端实时演算（文件绝不上传服务器）：内置中/英/俄 4 套真实噪声群聊样例，也可直接拖入自己的 `result.json`，实时体验回复树重组、+1 折叠降噪、点击 `[#msg_id]` 高亮溯源原文及混合 RAG 问答。
+> 100% 浏览器纯前端实时演算（文件与凭证绝不上传服务器）：内置中/英/俄 4 套真实噪声群聊样例，支持上传 `result.json`，或**直接在浏览器内通过 Telegram 扫码/手机号+2FA 登录**，选群拉取实时聊天记录并体验回复树重组、+1 折叠降噪、点击 `[#msg_id]` 高亮溯源原文及混合 RAG 问答。
 >
 > **🐣 零基础小白推荐先看手把手教程：**
 > - 🇨🇳 **[《新手小白零基础保姆级部署与使用教程》](docs/小白保姆级部署教程.md)**
