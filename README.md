@@ -5,6 +5,7 @@
 
 **🇺🇸 English** | [🇨🇳 简体中文](README.zh-CN.md) | [🇷🇺 Русский](README.ru.md)
 
+[![Live Demo](https://img.shields.io/badge/🚀%20Live%20Demo-Try%20in%20Browser-6366F1?style=flat)](https://yamyucheung.github.io/chatanalyser/)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![Core](https://img.shields.io/badge/Core-Zero%20pip%20Dependencies-2EA44F)
 ![Storage](https://img.shields.io/badge/RAG-SQLite%20FTS5%20%2B%20Vectors-003B57?logo=sqlite&logoColor=white)
@@ -12,6 +13,9 @@
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20Me-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/yamyucheung)
 
+> **🚀 [Try the Interactive Browser Demo Live → https://yamyucheung.github.io/chatanalyser/](https://yamyucheung.github.io/chatanalyser/)**
+> 100% client-side (zero backend, zero data upload): switch between 4 realistic noisy multilingual chats or drop your own Telegram `result.json`, inspect reconstructed threads, click `[#msg_id]` citations to highlight original quotes, and run interactive Q&A directly in your browser.
+>
 > **🐣 New to self-hosting or CLI tools?**
 > - 🇺🇸 **[Step-by-Step Beginner Guide (English)](docs/BEGINNER_GUIDE.md)**
 > - 🇨🇳 **[新手小白零基础保姆级部署教程（中文）](docs/小白保姆级部署教程.md)**

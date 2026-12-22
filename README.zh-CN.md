@@ -5,6 +5,7 @@
 
 [🇺🇸 English](README.md) | **🇨🇳 简体中文** | [🇷🇺 Русский](README.ru.md)
 
+[![在线演示](https://img.shields.io/badge/🚀%20在线交互演示-浏览器直接体验-6366F1?style=flat)](https://yamyucheung.github.io/chatanalyser/)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![Core](https://img.shields.io/badge/核心-零pip依赖标准库-2EA44F)
 ![Storage](https://img.shields.io/badge/检索引擎-SQLite%20FTS5%20%2B%20向量-003B57?logo=sqlite&logoColor=white)
@@ -12,6 +13,9 @@
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-请我喝杯咖啡-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/yamyucheung)
 
+> **🚀 [点击进入交互式在线演示站 → https://yamyucheung.github.io/chatanalyser/](https://yamyucheung.github.io/chatanalyser/)**
+> 100% 浏览器纯前端实时演算（文件绝不上传服务器）：内置中/英/俄 4 套真实噪声群聊样例，也可直接拖入自己的 `result.json`，实时体验回复树重组、+1 折叠降噪、点击 `[#msg_id]` 高亮溯源原文及混合 RAG 问答。
+>
 > **🐣 零基础小白推荐先看手把手教程：**
 > - 🇨🇳 **[《新手小白零基础保姆级部署与使用教程》](docs/小白保姆级部署教程.md)**
 > - 🇺🇸 **[Step-by-Step Beginner Guide (English)](docs/BEGINNER_GUIDE.md)**

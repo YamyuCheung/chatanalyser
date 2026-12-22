@@ -4,10 +4,14 @@
 
 [🇺🇸 English](README.md) | [🇨🇳 简体中文](README.zh-CN.md) | **🇷🇺 Русский**
 
+[![Live Demo](https://img.shields.io/badge/🚀%20Онлайн%20Демо-Открыть%20в%20браузере-6366F1?style=flat)](https://yamyucheung.github.io/chatanalyser/)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![Core](https://img.shields.io/badge/Core-Zero%20pip%20Dependencies-2EA44F)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20Me-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/yamyucheung)
+
+> **🚀 [Интерактивное демо прямо в браузере → https://yamyucheung.github.io/chatanalyser/](https://yamyucheung.github.io/chatanalyser/)**
+> 100% локальная обработка (файлы не отправляются на сервер): 4 встроенных многоязычных примера и загрузка вашего `result.json`, реконструкция веток, кликабельные цитаты `[#msg_id]` и гибридный поиск.
 
 ---
 
