@@ -1,0 +1,22 @@
+services:
+  chatanalyser:
+    build: .
+    container_name: chatanalyser
+    restart: unless-stopped
+    ports:
+      - "7861:7861"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - DATA_DIR=/app/data
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./data:/app/data
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"

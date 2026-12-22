@@ -1,0 +1,26 @@
+{
+  "policy_version": 1,
+  "description": "Hard safety guardrails governing ChatAnalyser automated self-evolution cycles.",
+  "require_tests_pass": true,
+  "require_eval_gate_pass": true,
+  "require_human_pr_review": true,
+  "never_push_directly_to_main": true,
+  "allow_any_metric_regression": false,
+  "min_composite_improvement": 0.15,
+  "max_diff_lines": 250,
+  "allowed_auto_tunable_files": [
+    "chatanalyser/tuning.json",
+    "evals/baseline.json"
+  ],
+  "protected_paths": [
+    "evolution/policy.json",
+    ".github/",
+    "LICENSE"
+  ],
+  "tracked_packages": [
+    "gradio",
+    "telethon",
+    "qrcode",
+    "python-dotenv"
+  ]
+}

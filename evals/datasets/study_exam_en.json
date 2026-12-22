@@ -1,0 +1,38 @@
+{
+  "dataset_id": "study_exam_en",
+  "language": "en",
+  "chat": {
+    "id": 9002,
+    "name": "CS-401 Distributed Systems",
+    "admins": ["Prof. Miller"],
+    "messages": [
+      {"id": 201, "type": "message", "date": "2026-05-05T08:00:00", "from": "Tom", "text": "gm"},
+      {"id": 202, "type": "message", "date": "2026-05-05T08:02:00", "from": "Sara", "text": "lol"},
+      {"id": 203, "type": "message", "date": "2026-05-05T09:15:00", "from": "Prof. Miller", "is_pinned": true, "reactions_count": 14, "text": "Official announcement: The CS-401 Final Exam has been moved to May 18 at 14:30 in Room B-402. Closed book, one A4 cheat sheet allowed. Study guide: https://cs.example.edu/cs401/final-guide"},
+      {"id": 204, "type": "message", "date": "2026-05-05T09:16:00", "from": "Tom", "reply_to_message_id": 203, "text": "thanks"},
+      {"id": 205, "type": "message", "date": "2026-05-05T09:17:00", "from": "Sara", "reply_to_message_id": 203, "text": "got it"},
+      {"id": 206, "type": "message", "date": "2026-05-05T09:18:00", "from": "Alex", "reply_to_message_id": 203, "text": "👍"},
+      {"id": 207, "type": "message", "date": "2026-05-05T11:20:00", "from": "TA Emma", "sender_role": "admin", "reactions_count": 9, "text": "Confirmed update on Homework 4 (Raft consensus lab): deadline extended to May 12 23:59 UTC. Please submit via Gradescope and remember to include your benchmark plots."},
+      {"id": 208, "type": "message", "date": "2026-05-05T11:21:00", "from": "Tom", "text": "anyone grabbing coffee at the library?"},
+      {"id": 209, "type": "message", "date": "2026-05-05T11:22:00", "from": "Jake", "reply_to_message_id": 208, "text": "haha yeah"},
+      {"id": 210, "type": "message", "date": "2026-05-05T11:23:00", "from": "Alex", "reply_to_message_id": 207, "text": "Does Homework 4 count for 20% of the final grade or 15%?"},
+      {"id": 211, "type": "message", "date": "2026-05-05T11:25:00", "from": "TA Emma", "sender_role": "admin", "reply_to_message_id": 210, "text": "Confirmed: Homework 4 is 20% of the final grade, and the Final Exam is 40%."},
+      {"id": 212, "type": "message", "date": "2026-05-05T11:26:00", "from": "Alex", "reply_to_message_id": 211, "text": "thx"},
+      {"id": 213, "type": "message", "date": "2026-05-05T15:00:00", "from": "Sara", "text": "omg"},
+      {"id": 214, "type": "message", "date": "2026-05-05T15:01:00", "from": "Jake", "text": "lmao"},
+      {"id": 215, "type": "message", "date": "2026-05-05T15:02:00", "from": "Tom", "text": "xd"}
+    ]
+  },
+  "ground_truth": {
+    "expected_scene": "study",
+    "key_msg_ids": [203, 207, 211],
+    "noise_msg_ids": [201, 202, 204, 205, 206, 212, 213, 214, 215],
+    "same_thread_pairs": [[207, 210], [210, 211]],
+    "diff_thread_pairs": [[203, 207], [207, 208]],
+    "qa_cases": [
+      {"query": "Which room and date is the Final Exam moved to?", "expected_msg_ids": [203]},
+      {"query": "When is the Homework 4 Raft lab deadline?", "expected_msg_ids": [207]},
+      {"query": "What percentage of the final grade is Homework 4?", "expected_msg_ids": [211]}
+    ]
+  }
+}

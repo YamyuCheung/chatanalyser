@@ -1,0 +1,6 @@
+# Full Web UI + Optional Live Telegram dependencies
+# Note: CLI, offline JSON analysis, evals, and evolution run with ZERO third-party dependencies!
+gradio>=5.0.0
+telethon>=1.36.0
+qrcode[pil]>=7.4.2
+python-dotenv>=1.0.1

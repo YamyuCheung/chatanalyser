@@ -1,0 +1,33 @@
+{
+  "dataset_id": "ops_incident_ru",
+  "language": "ru",
+  "chat": {
+    "id": 9003,
+    "name": "SRE & Edge Ops",
+    "admins": ["Дмитрий"],
+    "messages": [
+      {"id": 301, "type": "message", "date": "2026-06-01T02:10:00", "from": "Иван", "text": "привет"},
+      {"id": 302, "type": "message", "date": "2026-06-01T02:11:00", "from": "Дмитрий", "is_pinned": true, "reactions_count": 6, "text": "Инцидент: на узле edge-eu-02 пошли массовые ошибки 502 Bad Gateway. Мониторинг: https://grafana.example.org/d/edge-eu-02"},
+      {"id": 303, "type": "message", "date": "2026-06-01T02:14:00", "from": "Анна", "reply_to_message_id": 302, "text": "Проверила логи nginx: уперлись в лимит worker_connections=768 при всплеске HTTP/2 соединений."},
+      {"id": 304, "type": "message", "date": "2026-06-01T02:15:00", "from": "Иван", "text": "ахаха"},
+      {"id": 305, "type": "message", "date": "2026-06-01T02:16:00", "from": "Дмитрий", "reply_to_message_id": 303, "reactions_count": 5, "text": "Решение: подняли worker_connections до 8192 и перезагрузили nginx, 502 полностью исчезли. Ответственный за раскатку на остальные 6 узлов до 18:00 — Анна."},
+      {"id": 306, "type": "message", "date": "2026-06-01T02:17:00", "from": "Анна", "reply_to_message_id": 305, "text": "принято"},
+      {"id": 307, "type": "message", "date": "2026-06-01T02:17:30", "from": "Олег", "reply_to_message_id": 305, "text": "ок"},
+      {"id": 308, "type": "message", "date": "2026-06-01T02:18:00", "from": "Иван", "reply_to_message_id": 305, "text": "+"},
+      {"id": 309, "type": "message", "date": "2026-06-01T05:30:00", "from": "Олег", "text": "лол"},
+      {"id": 310, "type": "message", "date": "2026-06-01T05:31:00", "from": "Иван", "text": "кек"}
+    ]
+  },
+  "ground_truth": {
+    "expected_scene": "ops",
+    "key_msg_ids": [302, 303, 305],
+    "noise_msg_ids": [301, 304, 306, 307, 308, 309, 310],
+    "same_thread_pairs": [[302, 303], [303, 305]],
+    "diff_thread_pairs": [[302, 309]],
+    "qa_cases": [
+      {"query": "Какова причина ошибок 502 на edge-eu-02?", "expected_msg_ids": [303]},
+      {"query": "До какого значения подняли worker_connections и кто ответственный?", "expected_msg_ids": [305]},
+      {"query": "Где ссылка на мониторинг Grafana?", "expected_msg_ids": [302]}
+    ]
+  }
+}

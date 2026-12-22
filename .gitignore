@@ -1,0 +1,31 @@
+# Secrets & local runtime data
+.env
+*.env
+!env.example
+data/
+sessions/
+lessons/
+*.sqlite
+*.db
+*.session
+*.session-journal
+
+# Python & tooling caches
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+
+# OS & temporary artifacts
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+evals/last_report.json
+evolution/last_radar.json
+evolution/last_evolution.json

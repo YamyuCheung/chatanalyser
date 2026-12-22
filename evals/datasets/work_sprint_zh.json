@@ -1,0 +1,44 @@
+{
+  "dataset_id": "work_sprint_zh",
+  "language": "zh",
+  "chat": {
+    "id": 9001,
+    "name": "后端架构与发版群",
+    "admins": ["陈总"],
+    "messages": [
+      {"id": 101, "type": "message", "date": "2026-04-10T09:00:00", "from": "小王", "text": "早"},
+      {"id": 102, "type": "message", "date": "2026-04-10T09:01:00", "from": "小李", "text": "早安"},
+      {"id": 103, "type": "message", "date": "2026-04-10T09:05:00", "from": "陈总", "is_pinned": true, "reactions_count": 8, "text": "【重要通知】v2.4.0 生产上线时间最终决定改到 2026-04-16 22:00，由 Alice 负责数据库迁移，回滚手册见 https://docs.example.org/runbook/v240"},
+      {"id": 104, "type": "message", "date": "2026-04-10T09:06:00", "from": "Alice", "reply_to_message_id": 103, "text": "收到"},
+      {"id": 105, "type": "message", "date": "2026-04-10T09:06:30", "from": "小王", "reply_to_message_id": 103, "text": "+1"},
+      {"id": 106, "type": "message", "date": "2026-04-10T09:07:00", "from": "小李", "reply_to_message_id": 103, "text": "好的"},
+      {"id": 107, "type": "message", "date": "2026-04-10T09:08:00", "from": "小赵", "reply_to_message_id": 103, "text": "👌"},
+      {"id": 108, "type": "message", "date": "2026-04-10T10:30:00", "from": "Bob", "text": "订单接口在压测时出现 PostgreSQL 死锁，PR #412 已经把事务隔离级别改成 READ COMMITTED，需要大家今天 18:00 之前完成代码评审：https://git.example.org/org/repo/pull/412"},
+      {"id": 109, "type": "message", "date": "2026-04-10T10:32:00", "from": "小王", "text": "中午去吃麻辣烫吗"},
+      {"id": 110, "type": "message", "date": "2026-04-10T10:33:00", "from": "小李", "reply_to_message_id": 109, "text": "哈哈哈可以啊"},
+      {"id": 111, "type": "message", "date": "2026-04-10T10:34:00", "from": "Alice", "reply_to_message_id": 108, "reactions_count": 4, "text": "我已检查 PR #412，压测 P99 从 820ms 降到 45ms，确认可以合并进入 v2.4.0 发版。"},
+      {"id": 112, "type": "message", "date": "2026-04-10T10:35:00", "from": "小赵", "reply_to_message_id": 109, "text": "笑死"},
+      {"id": 113, "type": "message", "date": "2026-04-10T10:36:00", "from": "小王", "text": "666"},
+      {"id": 114, "type": "message", "date": "2026-04-10T10:38:00", "from": "陈总", "reply_to_message_id": 111, "text": "拍板：PR #412 今天下午合并，Bob 负责在明天 12:00 前补齐灰度监控指标。"},
+      {"id": 115, "type": "message", "date": "2026-04-10T10:39:00", "from": "Bob", "reply_to_message_id": 114, "text": "没问题"},
+      {"id": 116, "type": "message", "date": "2026-04-10T14:20:00", "from": "小李", "text": "请问新用户的短信验证码配额上限改成多少了？有人知道吗？"},
+      {"id": 117, "type": "message", "date": "2026-04-10T16:40:00", "from": "小王", "text": "哈哈"},
+      {"id": 118, "type": "message", "date": "2026-04-10T16:41:00", "from": "小赵", "text": "吃瓜"},
+      {"id": 119, "type": "message", "date": "2026-04-10T16:42:00", "from": "小李", "text": "打卡"},
+      {"id": 120, "type": "message", "date": "2026-04-10T16:43:00", "from": "小王", "text": "晚安"}
+    ]
+  },
+  "ground_truth": {
+    "expected_scene": "work",
+    "key_msg_ids": [103, 108, 111, 114],
+    "noise_msg_ids": [101, 102, 104, 105, 106, 107, 112, 113, 115, 117, 118, 119, 120],
+    "same_thread_pairs": [[108, 111], [111, 114]],
+    "diff_thread_pairs": [[103, 108], [108, 109]],
+    "qa_cases": [
+      {"query": "v2.4.0 上线时间改到什么时候了？谁负责数据库迁移？", "expected_msg_ids": [103]},
+      {"query": "PR #412 解决了什么问题？P99 延迟降到多少？", "expected_msg_ids": [108, 111]},
+      {"query": "回滚手册链接是什么？", "expected_msg_ids": [103]},
+      {"query": "Bob 明天的待办任务是什么？", "expected_msg_ids": [114]}
+    ]
+  }
+}

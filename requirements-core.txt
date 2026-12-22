@@ -1,0 +1,2 @@
+# Core CLI / Eval / Self-Evolution mode requires ONLY Python 3.10+ standard library!
+# (Zero third-party packages required.)

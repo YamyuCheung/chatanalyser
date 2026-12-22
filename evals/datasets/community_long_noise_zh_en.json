@@ -1,0 +1,43 @@
+{
+  "dataset_id": "community_long_noise_zh_en",
+  "language": "zh",
+  "chat": {
+    "id": 9004,
+    "name": "自托管与流媒体交流群",
+    "admins": ["群主"],
+    "messages": [
+      {"id": 401, "type": "message", "date": "2026-07-01T08:00:00", "from": "群主", "is_pinned": true, "reactions_count": 12, "text": "【重要公告】7 月 15 日起免费订阅源域名正式迁移至 https://sub.example.net/v2 ，旧域名将于 2026-07-31 下线，请务必提前更新配置。"},
+      {"id": 402, "type": "message", "date": "2026-07-01T08:01:00", "from": "用户A", "reply_to_message_id": 401, "text": "收到"},
+      {"id": 403, "type": "message", "date": "2026-07-01T08:02:00", "from": "用户B", "reply_to_message_id": 401, "text": "+1"},
+      {"id": 404, "type": "message", "date": "2026-07-01T08:03:00", "from": "用户C", "reply_to_message_id": 401, "text": "好的谢谢"},
+      {"id": 405, "type": "message", "date": "2026-07-01T10:00:00", "from": "用户A", "text": "早安"},
+      {"id": 406, "type": "message", "date": "2026-07-01T10:01:00", "from": "用户B", "text": "冒泡"},
+      {"id": 407, "type": "message", "date": "2026-07-01T10:02:00", "from": "用户C", "text": "打卡"},
+      {"id": 408, "type": "message", "date": "2026-07-01T10:03:00", "from": "用户D", "text": "哈哈哈哈"},
+      {"id": 409, "type": "message", "date": "2026-07-01T11:30:00", "from": "老K", "reactions_count": 5, "text": "实测 Docker Compose 启动 Ollama 时，记得加 extra_hosts: host.docker.internal 否则容器连不上宿主机 11434 端口，详细步骤见 https://wiki.example.net/ollama-docker"},
+      {"id": 410, "type": "message", "date": "2026-07-01T11:32:00", "from": "用户E", "reply_to_message_id": 409, "text": "牛逼"},
+      {"id": 411, "type": "message", "date": "2026-07-01T11:33:00", "from": "用户F", "reply_to_message_id": 409, "text": "感谢"},
+      {"id": 412, "type": "message", "date": "2026-07-01T13:00:00", "from": "用户A", "text": "吃瓜"},
+      {"id": 413, "type": "message", "date": "2026-07-01T13:05:00", "from": "用户B", "text": "666"},
+      {"id": 414, "type": "message", "date": "2026-07-01T13:06:00", "from": "用户C", "text": "笑死"},
+      {"id": 415, "type": "message", "date": "2026-07-01T13:07:00", "from": "用户D", "text": "路过"},
+      {"id": 416, "type": "message", "date": "2026-07-01T13:08:00", "from": "用户E", "text": "蹲"},
+      {"id": 417, "type": "message", "date": "2026-07-01T13:09:00", "from": "用户F", "text": "顶"},
+      {"id": 418, "type": "message", "date": "2026-07-01T18:00:00", "from": "群主", "text": "提醒一下：本周末 2026-07-04 03:00 机房维护 30 分钟，最终确认不影响备份节点。"},
+      {"id": 419, "type": "message", "date": "2026-07-01T18:01:00", "from": "用户A", "reply_to_message_id": 418, "text": "了解"},
+      {"id": 420, "type": "message", "date": "2026-07-01T22:00:00", "from": "用户B", "text": "晚安"}
+    ]
+  },
+  "ground_truth": {
+    "expected_scene": "community",
+    "key_msg_ids": [401, 409, 418],
+    "noise_msg_ids": [402, 403, 404, 405, 406, 407, 408, 410, 411, 412, 413, 414, 415, 416, 417, 419, 420],
+    "same_thread_pairs": [],
+    "diff_thread_pairs": [[401, 409], [409, 418]],
+    "qa_cases": [
+      {"query": "新订阅源域名是什么？旧域名什么时候下线？", "expected_msg_ids": [401]},
+      {"query": "Docker 连宿主机 Ollama 11434 端口怎么配置？", "expected_msg_ids": [409]},
+      {"query": "周末机房维护时间是什么时候？", "expected_msg_ids": [418]}
+    ]
+  }
+}

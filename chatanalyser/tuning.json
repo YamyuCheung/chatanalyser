@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "description": "Tunable parameters for noise folding, thread reconstruction, salience ranking, and hybrid RRF retrieval. Safely evolved via evolution/prompt_optimizer.py against evals/.",
+  "preprocessing": {
+    "thread_gap_minutes": 35,
+    "max_thread_messages": 40,
+    "noise_max_chars": 16,
+    "fold_agreements": true,
+    "drop_pure_noise": true
+  },
+  "salience_weights": {
+    "admin_message": 2.4,
+    "pinned_message": 4.5,
+    "reaction_log_scale": 1.35,
+    "reply_chain_depth": 0.9,
+    "unique_participants": 0.75,
+    "decision_cue": 3.2,
+    "deadline_cue": 2.8,
+    "action_cue": 2.5,
+    "question_cue": 1.1,
+    "entity_url": 1.6,
+    "entity_date_time": 1.5,
+    "entity_number_money": 1.1,
+    "agreement_boost": 0.85,
+    "length_bonus_cap": 1.5,
+    "noise_ratio_penalty": 2.4
+  },
+  "retrieval": {
+    "rrf_k": 60,
+    "fts_weight": 1.15,
+    "vector_weight": 1.0,
+    "salience_boost_weight": 0.15,
+    "default_top_k": 6
+  },
+  "summarizer": {
+    "max_prompt_chars": 28000,
+    "max_threads_in_prompt": 25,
+    "min_salience_for_full_thread": 2.5
+  }
+}
